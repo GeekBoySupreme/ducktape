@@ -1,0 +1,70 @@
+/* Modals, form fields, toasts, pending indicator, hold-to-confirm dialog. */
+/* ============================================================
+   MODALS
+   ============================================================ */
+.scrim{position:fixed;inset:0;z-index:100;background:rgba(17,17,26,.32);backdrop-filter:blur(2px);
+  display:grid;place-items:center;animation:fade .14s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{width:min(460px,92vw);background:var(--surface);border:1px solid var(--border-strong);border-radius:4px;
+  box-shadow:var(--shadow-lg);overflow:hidden;animation:rise .18s cubic-bezier(.22,1,.36,1)}
+@keyframes rise{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.modal .m-head{padding:18px 20px 4px;display:flex;align-items:center;gap:10px}
+.modal .m-head i{color:var(--accent)}
+.modal .m-head h2{font-size:16px;font-weight:650;letter-spacing:-.01em;flex:1}
+.modal .m-sub{padding:0 20px;color:var(--ink-3);font-size:12.5px;line-height:1.5;margin-top:2px}
+.modal .m-body{padding:16px 20px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;height:38px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);
+  padding:0 11px;font-size:13px;background:var(--surface);color:var(--ink);outline:none;transition:border-color .12s,box-shadow .12s}
+.field textarea{height:auto;padding:9px 11px;min-height:70px;resize:vertical;font-family:var(--font-story)}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.field .help{font-size:11px;color:var(--ink-3);margin-top:5px;line-height:1.45}
+.field .help a,.modal a{color:var(--accent);text-decoration:none}
+.modal .m-foot{padding:14px 20px 18px;display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--border);}
+.style-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.style-opt{border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:12px 8px;text-align:center;cursor:pointer;
+  font-size:11.5px;font-weight:550;transition:border-color .12s,background .12s}
+.style-opt i{display:block;font-size:18px;margin-bottom:6px;color:var(--ink-2)}
+.style-opt:hover{border-color:var(--accent)}
+.style-opt.active{border-color:var(--accent);background:var(--accent-soft)}
+.style-opt.active i{color:var(--accent)}
+
+/* toast */
+#toast-wrap{position:fixed;bottom:104px;left:50%;transform:translateX(-50%);z-index:120;display:flex;flex-direction:column;gap:8px;align-items:center}
+.toast{background:var(--surface-2);color:var(--ink);font-size:12.5px;font-weight:500;padding:10px 16px;border-radius:var(--radius);
+  border:1px solid var(--border-strong);box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:9px;animation:rise .18s ease}
+.toast i{font-size:12px}
+.toast.err i{color:#ff8b8b}
+.toast.ok i{color:#7ee2a8}
+
+/* pending / async indicator */
+#pending{position:fixed;left:50%;bottom:152px;transform:translateX(-50%);z-index:125;
+  display:none;align-items:center;gap:10px;padding:10px 16px;border-radius:99px;
+  background:var(--surface-2);color:var(--ink);border:1px solid var(--border-strong);
+  box-shadow:var(--shadow-lg);font-size:12.5px;font-weight:550;max-width:min(420px,90vw)}
+#pending.show{display:flex;animation:rise .18s ease}
+.pspin{width:15px;height:15px;flex:none;border-radius:50%;border:2px solid var(--accent-soft);
+  border-top-color:var(--accent);animation:spin .7s linear infinite}
+#pending .pmsg{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* ============================================================
+   HOLD-TO-DELETE MODAL
+   ============================================================ */
+#delete-modal{position:fixed;inset:0;z-index:200;background:rgba(7,7,9,.6);backdrop-filter:blur(4px);
+  display:grid;place-items:center;animation:fade .14s ease}
+#delete-modal .dm-card{width:min(380px,90vw);background:var(--surface);border:1px solid var(--border-strong);
+  border-radius:14px;box-shadow:var(--shadow-lg);padding:28px 24px;text-align:center;animation:rise .18s cubic-bezier(.22,1,.36,1);user-select:none}
+#delete-modal .dm-icon{font-size:28px;color:var(--e-faction);margin-bottom:14px}
+#delete-modal .dm-title{font-size:15px;font-weight:650;margin-bottom:6px}
+#delete-modal .dm-sub{font-size:12.5px;color:var(--ink-3);line-height:1.5;margin-bottom:20px}
+#delete-modal .dm-hold-btn{position:relative;height:44px;width:100%;border-radius:99px;border:none;
+  background:var(--surface-2);color:var(--e-faction);font-size:13px;font-weight:600;cursor:pointer;
+  overflow:hidden;transition:color .2s;font-family:var(--font-ui)}
+#delete-modal .dm-hold-btn:hover{color:#fff}
+#delete-modal .dm-hold-btn .dm-fill{position:absolute;inset:0;background:var(--e-faction);transform:scaleX(0);transform-origin:left;
+  transition:none;z-index:0;border-radius:99px}
+#delete-modal .dm-hold-btn .dm-label{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:8px;height:100%;
+  font-family:var(--font-ui);font-size:13px;font-weight:600}
+#delete-modal .dm-cancel{margin-top:14px;font-size:12px;color:var(--ink-3);cursor:pointer;background:none;border:none;font-family:var(--font-ui);
+  padding:4px 12px;border-radius:99px;transition:background .12s,color .12s}
+#delete-modal .dm-cancel:hover{color:var(--ink);background:var(--surface-2)}

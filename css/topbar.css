@@ -1,0 +1,60 @@
+/* Top bar: logo, world chip, toolbar buttons, segmented control. */
+/* ---------- Top bar ---------- */
+#topbar{
+  position:fixed;top:0;left:0;right:0;height:48px;z-index:60;
+  display:flex;align-items:center;gap:10px;padding:0 14px;
+  background:rgba(13,13,18,.82);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+}
+#topbar .brand{display:flex;align-items:center;gap:9px;font-weight:650;letter-spacing:-.01em;font-size:14px}
+#topbar .brand i{color:var(--accent)}
+#topbar .brand .sub{color:var(--ink-3);font-weight:500;font-size:12px}
+.world-chip{
+  display:flex;align-items:center;gap:7px;height:30px;padding:0 11px;margin-left:6px;
+  border:1px solid var(--border);border-radius:99px;background:var(--surface);
+  font-size:13px;font-weight:550;box-shadow:var(--shadow-sm);max-width:240px;
+}
+.world-chip i{color:var(--e-portal);font-size:11px}
+.world-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;outline:none;border-radius:2px;transition:box-shadow .15s ease}
+.world-chip span:focus{box-shadow:0 0 0 2px rgba(160,160,171,.3)}
+#topbar .spacer{flex:1}
+.tbtn{
+  height:30px;padding:0 11px;border-radius:99px;border:1px solid transparent;
+  display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:550;color:var(--ink-2);
+  transition:background .12s,color .12s,border-color .12s;
+}
+.tbtn:hover{background:var(--surface-2);color:var(--ink)}
+.tbtn.primary{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:var(--shadow-sm)}
+.tbtn.primary:hover{filter:brightness(1.06)}
+.tbtn.icon{width:30px;padding:0;justify-content:center}
+
+/* segmented control — sliding pill inspired by pure-css reference */
+.seg-ctrl{
+  display:inline-flex;align-items:center;position:relative;
+  background:var(--surface-2);border:1px solid var(--border);
+  border-radius:99px;padding:2px;gap:0;height:30px;
+}
+.seg-btn{
+  height:24px;padding:0 14px;border-radius:99px;font-size:12px;font-weight:600;color:var(--ink-3);
+  display:flex;align-items:center;gap:6px;
+  border:none;background:transparent;position:relative;z-index:1;
+  transition:color .2s ease;
+  cursor:pointer;user-select:none;
+}
+.seg-btn:hover{color:var(--ink-2)}
+.seg-btn.active{color:var(--ink)}
+/* sliding pill behind the active button */
+.seg-pill{
+  position:absolute;top:2px;height:24px;border-radius:99px;
+  background:var(--surface);border:none;
+  box-shadow:var(--shadow-sm);
+  transition:left .25s cubic-bezier(.4,0,.2,1),width .25s cubic-bezier(.4,0,.2,1);
+  z-index:0;pointer-events:none;
+}
+
+/* app logo: rubber duck on a torn washi strip; click reopens the welcome tour */
+.brand-logo{cursor:pointer;display:grid;place-items:center;height:36px;padding:0 2px;margin-left:-4px;border-radius:6px;
+  transition:transform .2s var(--ease-out)}
+.brand-logo img{height:22px;width:auto;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+.brand-logo:hover{transform:rotate(-5deg) scale(1.08)}
+.brand-logo:active{transform:scale(.96)}

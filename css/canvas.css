@@ -1,0 +1,142 @@
+/* Spatial canvas: viewport, scraps, sprites, edges, minimap, zoom pill. */
+/* ============================================================
+   CANVAS (spatial view)
+   ============================================================ */
+#canvas-view{position:fixed;inset:48px 0 0 0;overflow:hidden;background:var(--bg);
+  background-image:radial-gradient(var(--dot) 1.3px,transparent 1.3px);
+  background-size:22px 22px;background-position:0 0;cursor:default;
+  isolation:isolate}
+#canvas-view.panning{cursor:grabbing}
+#canvas-view.tool-active{cursor:crosshair}
+#canvas-content{position:absolute;top:0;left:0;transform-origin:0 0;will-change:transform;transform-style:flat}
+#edge-layer{position:absolute;top:0;left:0;overflow:visible;pointer-events:none;z-index:1}
+#edge-layer path{pointer-events:stroke;cursor:pointer;vector-effect:non-scaling-stroke;shape-rendering:geometricPrecision;
+  transition:stroke .14s,stroke-width .14s,filter .14s}
+#edge-layer path.edge-hit{stroke:transparent;stroke-width:14;fill:none}
+#edge-layer path.edge-visible:hover,#edge-layer g:hover path.edge-visible{stroke:var(--accent)!important;stroke-width:2.4!important;
+  filter:drop-shadow(0 0 4px rgba(99,133,255,.9)) drop-shadow(0 0 10px rgba(99,133,255,.5))}
+#scrap-layer{position:absolute;top:0;left:0;z-index:2}
+
+/* marquee */
+#marquee{position:absolute;z-index:50;border:1px solid var(--accent);background:rgba(99,133,255,.08);
+  border-radius:3px;pointer-events:none;display:none}
+
+/* a Scrap */
+.scrap{
+  position:absolute;width:230px;background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);box-shadow:var(--shadow-sm);
+  transition:box-shadow .14s,border-color .14s,background .14s,transform .35s cubic-bezier(.22,1,.36,1),opacity .35s;
+}
+.scrap:hover{box-shadow:var(--shadow-md)}
+/* Selected: subtly lighter bg + brighter neutral border, no accent color */
+.scrap.selected{background:var(--surface-2);border-color:var(--border-strong);box-shadow:var(--shadow-md)}
+.scrap.enter{animation:scrapIn .42s cubic-bezier(.22,1,.36,1) both}
+@keyframes scrapIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+.scrap .s-head{display:flex;align-items:center;gap:8px;padding:9px 11px;border-bottom:1px solid var(--border);
+  cursor:grab;user-select:none}
+.scrap.dragging .s-head{cursor:grabbing}
+.scrap .s-ico{width:18px;height:18px;display:grid;place-items:center;color:var(--scrap-icon,var(--ink-2));font-size:13px;flex:none}
+.scrap .s-title{font-size:13px;font-weight:600;letter-spacing:-.01em;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;outline:none}
+.scrap .s-body{padding:10px 12px 12px;font-family:var(--font-story);font-size:13.5px;line-height:1.55;color:var(--ink-2);
+  white-space:normal;outline:none;word-break:break-word}
+.scrap .s-body.editing-raw{white-space:pre-wrap}
+.scrap .s-title[contenteditable="true"],.scrap .s-body[contenteditable="true"]{border-radius:var(--radius-sm);
+  box-shadow:0 0 0 2px var(--accent-soft);background:rgba(78,116,248,.06);cursor:text}
+.scrap .s-body:empty:before{content:"Empty — click to write…";color:var(--ink-3);font-style:italic}
+.scrap .s-body p{margin:0 0 7px}
+.scrap .s-body p:last-child{margin-bottom:0}
+.scrap .s-body h1,.scrap .s-body h2,.scrap .s-body h3,.scrap .s-body h4{font-family:var(--font-ui);color:var(--ink);
+  line-height:1.25;margin:8px 0 5px;font-weight:650}
+.scrap .s-body h1{font-size:16px}.scrap .s-body h2{font-size:15px}.scrap .s-body h3{font-size:13.5px}.scrap .s-body h4{font-size:12.5px}
+.scrap .s-body h1:first-child,.scrap .s-body h2:first-child,.scrap .s-body h3:first-child{margin-top:0}
+.scrap .s-body ul,.scrap .s-body ol{margin:4px 0 8px;padding-left:20px}
+.scrap .s-body li{margin:2px 0}
+.scrap .s-body strong{color:var(--ink);font-weight:700}
+.scrap .s-body em{font-style:italic}
+.scrap .s-body a{color:var(--accent);text-decoration:none}
+.scrap .s-body a:hover{text-decoration:underline}
+.scrap .s-body code{font-family:var(--font-mono);font-size:11.5px;background:var(--surface-2);
+  border:1px solid var(--border);border-radius:4px;padding:1px 5px;color:var(--ink)}
+.scrap .s-body pre{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:9px 11px;
+  overflow-x:auto;margin:6px 0}
+.scrap .s-body pre code{background:none;border:none;padding:0;font-size:11.5px;line-height:1.5;color:var(--ink-2)}
+.scrap .s-body blockquote{margin:6px 0;padding:2px 0 2px 11px;border-left:2px solid var(--border-strong);color:var(--ink-3)}
+.scrap .s-body hr{border:none;border-top:1px solid var(--border);margin:9px 0}
+.scrap .s-media{display:flex;flex-direction:column;gap:6px;padding:0 10px 10px}
+.scrap .s-media img{width:100%;border-radius:7px;border:1px solid var(--border);display:block}
+.scrap .gather-badge{position:absolute;top:-9px;right:-9px;height:20px;min-width:20px;padding:0 6px;border-radius:99px;
+  background:var(--accent);color:#fff;font-size:11px;font-weight:650;display:grid;place-items:center;box-shadow:var(--shadow-sm)}
+/* portal scrap */
+.scrap.is-portal{width:200px;text-align:center;border-style:dashed;border-color:var(--e-portal);background:linear-gradient(180deg,var(--surface),var(--bg))}
+.scrap.is-portal .s-head{border-bottom:none;flex-direction:column;gap:8px;padding:18px 14px;cursor:pointer}
+.scrap.is-portal .s-ico{width:20px;height:20px;font-size:17px;color:var(--e-portal)}
+.scrap.is-portal .s-title{flex:none;text-align:center}
+.scrap.is-portal .pmeta{font-size:11px;color:var(--ink-3)}
+
+/* sprite viewer overlay */
+.sprite-stage{position:relative;background:#0d0d12;border-radius:7px;overflow:hidden;border:1px solid var(--border)}
+.sprite-stage canvas{display:block;width:100%;image-rendering:pixelated}
+.sprite-hover{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;gap:12px;opacity:0;transition:opacity 0.2s}
+.sprite-stage:hover .sprite-hover{opacity:1}
+.sh-btn{width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;border:none;cursor:pointer;display:grid;place-items:center;font-size:13px;box-shadow:0 2px 5px rgba(0,0,0,0.4);transition:transform 0.1s}
+.sh-btn:active{transform:scale(0.92)}
+.sh-btn.hidden{display:none}
+.sprite-dots{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:5px;pointer-events:none}
+.sprite-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.4);transition:background 0.2s, transform 0.2s}
+.sprite-dot.active{background:#fff;transform:scale(1.25)}
+.scrap.expanded-sprite{width:max-content;max-width:90vw}
+
+/* image shimmer placeholder while AI is painting */
+.img-shimmer{
+  width:100%;height:140px;border-radius:7px;
+  background:linear-gradient(90deg,var(--surface-2) 0%,var(--border-strong) 40%,var(--surface-2) 60%);
+  background-size:200% 100%;
+  animation:shimmer 1.4s ease-in-out infinite;
+  border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--ink-3);font-size:11px;gap:7px;letter-spacing:.03em;
+}
+@keyframes shimmer{
+  0%{background-position:100% 0}
+  100%{background-position:-100% 0}
+}
+/* ============================================================
+   MINIMAP
+   ============================================================ */
+#minimap{position:fixed;left:16px;bottom:16px;z-index:53;width:190px;height:130px;
+  background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
+  border:1px solid var(--glass-border);border-radius:var(--radius);box-shadow:var(--glass-shadow);overflow:hidden}
+#minimap canvas{display:block;width:100%;height:100%}
+#minimap .mm-label{position:absolute;top:6px;left:8px;font-size:9px;font-weight:650;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--ink-3);pointer-events:none}
+
+/* zoom pill */
+#zoompill{position:fixed;right:16px;bottom:16px;z-index:53;display:flex;align-items:center;gap:2px;
+  background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
+  border:1px solid var(--glass-border);border-radius:var(--radius);box-shadow:var(--glass-shadow);padding:4px}
+#zoompill button{width:30px;height:28px;border-radius:var(--radius-sm);color:var(--ink-2)}
+#zoompill button:hover{background:var(--surface-2);color:var(--ink)}
+#zoompill .zval{font-size:11px;font-family:var(--font-mono);color:var(--ink-2);width:46px;text-align:center}
+/* empty canvas hint */
+#canvas-empty{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:0}
+#canvas-empty .ce{text-align:center;color:var(--ink-3);max-width:320px}
+#canvas-empty .ce i{font-size:30px;margin-bottom:14px;color:var(--border-strong)}
+#canvas-empty .ce h3{font-size:15px;color:var(--ink-2);font-weight:600;margin-bottom:6px}
+#canvas-empty .ce p{font-size:12.5px;line-height:1.6}
+/* ============================================================
+   ANIMATED EDGE HIGHLIGHT (selected node connections)
+   ============================================================ */
+/* Outgoing: teal, dashes march forward (source→target) */
+#edge-layer path.edge-out{
+  stroke:#0ea5b7 !important;stroke-width:2.2 !important;
+  stroke-dasharray:6 8;stroke-linecap:round;
+  animation:dashForward .6s linear infinite;
+}
+/* Incoming: warm orange, dashes march backward (target←source) */
+#edge-layer path.edge-in{
+  stroke:#e8902a !important;stroke-width:2.2 !important;
+  stroke-dasharray:6 8;stroke-linecap:round;
+  animation:dashBackward .6s linear infinite;
+}
+@keyframes dashForward{to{stroke-dashoffset:-14}}
+@keyframes dashBackward{to{stroke-dashoffset:14}}

@@ -1,0 +1,19 @@
+/* Reset, body, shared primitives (.hidden, icons, selection). */
+*{box-sizing:border-box;margin:0;padding:0;scrollbar-width:none;-ms-overflow-style:none;}
+*::-webkit-scrollbar{display:none;}
+html,body{height:100%}
+body{
+  font-family:var(--font-ui);
+  color:var(--ink);
+  background:var(--bg);
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  font-feature-settings:"cv11","ss01","calt";
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea{font-family:inherit}
+.lucide-icon{width:1em;height:1em;display:inline-block;fill:none;stroke:currentColor;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round;overflow:visible;vertical-align:-.12em;flex:none}
+.hidden{display:none !important}
+::selection{background:#ff4f75; color:#1b1a1ad6;}
