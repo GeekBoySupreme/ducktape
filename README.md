@@ -18,7 +18,7 @@ css/
   panels.css          toolbox, action bar, inventory, reference images
   modals.css          modal shell, fields, toasts, hold-to-confirm dialog
   welcome.css         welcome tour modal
-  material.css        tactile material layer — loaded last so it wins
+  material.css        tactile material layer — loaded last
 js/
   core/               constants, icons, utils, markdown, storage (LS/DB), state (App, undo, save), ai (OpenRouter)
   ui/                 feedback (toast, pending, holdToConfirm), modal (openModal/closeModal), views, settings, welcome
