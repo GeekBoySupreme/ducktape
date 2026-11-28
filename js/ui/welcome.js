@@ -3,16 +3,16 @@
    Bump WELCOME_VERSION to show it again to everyone; clicking the duck logo reopens it any time. */
 const WELCOME_VERSION="1";
 const WELCOME_FEATURES=[
-  {icon:"fa-pen-nib",title:"Block editor",text:"Markdown shortcuts, <kbd>/</kbd> commands and a floating format bar. Paste markdown and it becomes blocks."},
-  {icon:"fa-wand-magic-sparkles",title:"Ask AI inline",text:"Type <kbd>//</kbd> and a prompt anywhere. Hover a result to tune length, precision and detail with sliders."},
-  {icon:"fa-utensils",title:"Munch",text:"One click turns your draft into characters, places, factions, events and props laid out on a canvas."},
-  {icon:"fa-diagram-project",title:"Spatial canvas",text:"Drag, link and gather scraps, edit the world index under your doc, and open portals into nested worlds."},
-  {icon:"fa-palette",title:"Tell Me More &amp; Paint",text:"Expand any scrap with AI lore, or paint images and sprite sheets using your reference images as style context."},
-  {icon:"fa-boxes-packing",title:"Inventory, kept local",text:"Save scraps and reuse them across worlds. Everything lives in this browser — no account, no server."},
+  {title:"Block editor",text:"Markdown shortcuts, <kbd>/</kbd> commands and a floating format bar. Paste markdown and it becomes blocks."},
+  {title:"Ask AI inline",text:"Type <kbd>//</kbd> and a prompt anywhere. Hover a result to tune length, precision and detail with sliders."},
+  {title:"Munch",text:"One click turns your draft into characters, places, factions, events and props laid out on a canvas."},
+  {title:"Spatial canvas",text:"Drag, link and gather scraps, edit the world index under your doc, and open portals into nested worlds."},
+  {title:"Tell Me More &amp; Paint",text:"Expand any scrap with AI lore, or paint images and sprite sheets using your reference images as style context."},
+  {title:"Inventory, kept local",text:"Save scraps and reuse them across worlds. Everything lives in this browser — no account, no server."},
 ];
 function welcomeModalHTML(){
   const hasKey=AI.ready();
-  const items=WELCOME_FEATURES.map(f=>`<li><i class="fa-solid ${f.icon}"></i><div><b>${f.title}</b><span>${f.text}</span></div></li>`).join("");
+  const items=WELCOME_FEATURES.map(f=>`<li><span class="wl-bullet" aria-hidden="true">—</span><div><b>${f.title}</b><span>${f.text}</span></div></li>`).join("");
   return `<div class="modal welcome" role="dialog" aria-labelledby="wl-title">
     <button class="wl-close" id="wl-close" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
     <div class="wl-copy">

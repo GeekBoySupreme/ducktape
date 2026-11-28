@@ -141,7 +141,75 @@ function setTool(t){
   document.querySelectorAll(".tool").forEach(b=>b.classList.toggle("active",b.dataset.tool===t));
   canvasView.classList.toggle("tool-active",t!=="select");
 }
-document.getElementById("toolbox").addEventListener("click",e=>{
+const toolbox=document.getElementById("toolbox");
+const toolboxTooltip=document.getElementById("toolbox-tooltip");
+const toolboxTooltipContent=toolboxTooltip.querySelector(".toolbox-tooltip-content");
+toolbox.querySelectorAll(".tool").forEach(tool=>{
+  const tip=tool.querySelector(".tip");
+  const label=tip?.firstChild?.textContent.trim();
+  const shortcut=tip?.querySelector("kbd")?.textContent.trim();
+  if(label)tool.setAttribute("aria-label",shortcut?`${label} (${shortcut})`:label);
+});
+let toolboxTooltipTarget=null;
+let toolboxTooltipHideTimer=null;
+function positionToolboxTooltip(tool,instant=false){
+  if(!tool)return;
+  const source=tool.querySelector(".tip");
+  if(!source)return;
+  clearTimeout(toolboxTooltipHideTimer);
+  if(toolboxTooltipTarget&&toolboxTooltipTarget!==tool)toolboxTooltipTarget.removeAttribute("aria-describedby");
+  toolboxTooltipTarget=tool;
+  tool.setAttribute("aria-describedby","toolbox-tooltip");
+  toolboxTooltipContent.innerHTML=source.innerHTML;
+  const width=toolboxTooltipContent.offsetWidth;
+  const height=toolboxTooltipContent.offsetHeight;
+  const rect=tool.getBoundingClientRect();
+  const gap=8;
+  const left=Math.max(gap,Math.min(innerWidth-width-gap,rect.left+rect.width/2-width/2));
+  const top=rect.top-height-gap;
+  if(instant)toolboxTooltip.classList.add("placing");
+  toolboxTooltip.style.width=width+"px";
+  toolboxTooltip.style.height=height+"px";
+  toolboxTooltip.style.left=left+"px";
+  toolboxTooltip.style.top=top+"px";
+  if(instant){
+    toolboxTooltip.offsetWidth;
+    toolboxTooltip.classList.remove("placing");
+  }
+  toolboxTooltip.classList.add("visible");
+  toolboxTooltip.setAttribute("aria-hidden","false");
+}
+function hideToolboxTooltip(){
+  clearTimeout(toolboxTooltipHideTimer);
+  toolboxTooltip.classList.remove("visible");
+  toolboxTooltip.setAttribute("aria-hidden","true");
+  toolboxTooltipTarget?.removeAttribute("aria-describedby");
+  toolboxTooltipTarget=null;
+}
+function hideToolboxTooltipSoon(){
+  clearTimeout(toolboxTooltipHideTimer);
+  toolboxTooltipHideTimer=setTimeout(()=>{
+    if(toolboxTooltipTarget?.matches(":hover,:focus-visible"))return;
+    hideToolboxTooltip();
+  },100);
+}
+toolbox.addEventListener("pointerover",e=>{
+  const tool=e.target.closest(".tool");
+  if(tool)positionToolboxTooltip(tool,!toolboxTooltip.classList.contains("visible"));
+});
+toolbox.addEventListener("pointerout",e=>{
+  const from=e.target.closest(".tool"),to=e.relatedTarget?.closest(".tool");
+  if(from&&from!==to)hideToolboxTooltipSoon();
+});
+toolbox.addEventListener("focusin",e=>{
+  const tool=e.target.closest(".tool");
+  if(tool)positionToolboxTooltip(tool,!toolboxTooltip.classList.contains("visible"));
+});
+toolbox.addEventListener("focusout",e=>{
+  if(e.target.closest(".tool"))hideToolboxTooltipSoon();
+});
+addEventListener("resize",()=>{if(toolboxTooltipTarget)positionToolboxTooltip(toolboxTooltipTarget,true);});
+toolbox.addEventListener("click",e=>{
   const b=e.target.closest(".tool");if(!b)return;setTool(b.dataset.tool);
 });
 addEventListener("keydown",e=>{

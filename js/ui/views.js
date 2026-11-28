@@ -21,6 +21,7 @@ function showEditor(){
   document.getElementById("btn-munch").classList.remove("hidden");
   canvasView.classList.add("hidden");
   document.getElementById("toolbox").classList.add("hidden");
+  hideToolboxTooltip();
   document.getElementById("minimap").classList.add("hidden");
   document.getElementById("zoompill").classList.add("hidden");
   actionBar.classList.remove("show");
