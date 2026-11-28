@@ -16,7 +16,7 @@ function welcomeModalHTML(){
   return `<div class="modal welcome" role="dialog" aria-labelledby="wl-title">
     <button class="wl-close" id="wl-close" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
     <div class="wl-copy">
-      <div class="wl-eyebrow"><img src="assets/logo.svg" alt=""> Ducktape · Local Edition</div>
+      <div class="wl-eyebrow"><img src="assets/logo.svg" alt=""> Ducktape</div>
       <h2 id="wl-title">Write it. Munch it. Map it.</h2>
       <p class="wl-lead">A worldbuilding notebook that turns prose into a living graph of people, places and plots.</p>
       <ul class="wl-list">${items}</ul>

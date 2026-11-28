@@ -1,4 +1,4 @@
-# Ducktape · Local Edition
+# Ducktape
 
 A local-first worldbuilding notebook: write prose in a block editor, **Munch** it into a spatial graph of characters, places, factions, events and props, then expand or illustrate any node with AI. Everything is stored in the browser (IndexedDB + localStorage); AI calls go to OpenRouter with your own key.
 
